@@ -48,9 +48,10 @@ uvicorn app.main:app --reload --port 8000
 
 La API estará en http://localhost:8000
 
-Ejecución con Docker
-# Levantar contenedores
-docker compose up --build
+# Ejecución con Docker
+Levantar contenedores
+*docker compose up --build*
+
 # Ver logs 
 docker compose logs -f api
 
