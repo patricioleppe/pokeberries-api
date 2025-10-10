@@ -77,6 +77,14 @@ La API estará disponible en:
 
 http://localhost:8000
 
+Documentación interactiva
+
+FastAPI genera automáticamente documentación Swagger y Redoc:
+
+Swagger UI: http://localhost:8000/docs
+
+Redoc: http://localhost:8000/redoc
+
 Ejecución con Docker
 docker compose up --build
 
@@ -159,7 +167,7 @@ echo 'export PATH="$FLYCTL_INSTALL/bin:$PATH"' >> ~/.zshrc
 exec "$SHELL" -l
 
 
-Windows (PowerShell con winget):
+Windows (PowerShell):
 
 winget install Fly.io.Flyctl
 
@@ -175,7 +183,7 @@ fly auth login
 fly apps create pokeberries-api
 
 
-Si el nombre está tomado, usa otro y cambia app = "..." en fly.toml.
+Si el nombre está tomado, usa otro y cámbialo en fly.toml.
 
 4. Desplegar
 fly deploy --remote-only -a pokeberries-api
@@ -186,7 +194,7 @@ fly logs -a pokeberries-api
 fly open -a pokeberries-api
 
 
-Prueba el endpoint:
+Probar el endpoint:
 
 curl -s https://pokeberries-api.fly.dev/allBerryStats | python3 -m json.tool
 
