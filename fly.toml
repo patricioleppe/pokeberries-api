@@ -2,7 +2,6 @@ app = "pokeberries-api"
 primary_region = "iad"
 
 [build]
-  # Fuerza usar tu Dockerfile (evita que Fly intente buildpacks)
   dockerfile = "Dockerfile"
 
 [env]
