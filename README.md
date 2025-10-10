@@ -138,8 +138,5 @@ docker compose exec api pytest -q
 Este proyecto incluye mocks para las llamadas HTTP externas utilizando respx.
 
 Autor
-
 Patricio Leppe
-Full Stack Developer — Python | FastAPI | AWS | Odoo | React
-GitHub
- · LinkedIn
+Full Stack Developer
