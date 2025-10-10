@@ -1,9 +1,9 @@
-# fly.toml
-app = "pokeberries-api"   # usa un nombre único; si está tomado, cámbialo
+app = "pokeberries-api"
 primary_region = "iad"
 
 [build]
-  # Fly detecta tu Dockerfile automáticamente. No pongas "image = ..." aquí.
+  # Fuerza usar tu Dockerfile (evita que Fly intente buildpacks)
+  dockerfile = "Dockerfile"
 
 [env]
   APP_PORT = "8000"
@@ -20,22 +20,11 @@ primary_region = "iad"
 
   [http_service.concurrency]
     type = "connections"
-    hard_limit = 50
     soft_limit = 25
-
-[[services]]
-  protocol = "tcp"
-  internal_port = 8000
-
-  [[services.ports]]
-    port = 80
-    handlers = ["http"]
-
-  [[services.ports]]
-    port = 443
-    handlers = ["tls", "http"]
+    hard_limit = 50
 
 [[checks]]
+  name = "health"
   type = "http"
   port = 8000
   interval = "15s"
