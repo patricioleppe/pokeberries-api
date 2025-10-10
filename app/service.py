@@ -1,4 +1,8 @@
-# import os
+import io
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
 import asyncio
 from collections import Counter
 from statistics import mean, median, pvariance
@@ -64,3 +68,36 @@ async def get_stats_cached() -> Dict:
     stats = compute_stats(berries)
     _cache[key] = stats
     return stats
+
+async def get_stats_plot_cached() -> bytes:
+    """
+    Devuelve un PNG (bytes) con histograma de growth_time.
+    Cachea la imagen para no recalcular siempre.
+    """
+    key = "allBerryStats:plot_png_v1"
+    if key in _cache:
+        return _cache[key]
+
+    stats = await get_stats_cached()
+    # reconstruimos la lista de tiempos a partir de la frecuencia
+    times = []
+    for item in stats["frequency_growth_time"]:
+        times.extend([item["growth_time"]] * int(item["frequency"]))
+
+    # gráfico
+    fig, ax = plt.subplots(figsize=(6, 4), dpi=120)
+    ax.hist(times, bins=10)
+    ax.set_title("Berry growth_time - histogram")
+    ax.set_xlabel("growth_time (hours)")
+    ax.set_ylabel("count")
+    ax.grid(True, alpha=0.3)
+
+    buf = io.BytesIO()
+    fig.tight_layout()
+    fig.savefig(buf, format="png")
+    plt.close(fig)
+    buf.seek(0)
+    png_bytes = buf.getvalue()
+
+    _cache[key] = png_bytes
+    return png_bytes
