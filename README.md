@@ -1,29 +1,34 @@
-Pokeberries Statistics API
+# Pokeberries Statistics API
 
-Una API en FastAPI que consume la PokeAPI para obtener información de berries y entregar estadísticas agregadas.
-Además, genera un histograma gráfico de los tiempos de crecimiento (growth_time) como PNG.
+Una API desarrollada con **FastAPI** que consume la **PokeAPI** para obtener información sobre berries y generar estadísticas descriptivas agregadas.  
+Además, incluye un endpoint para descargar un histograma gráfico de los tiempos de crecimiento (`growth_time`) en formato PNG.
 
-Objetivo
+---
 
-Construir un servicio que entregue estadísticas descriptivas sobre las berries de Pokémon.
-Exponer dos endpoints REST:
+## Objetivo
 
-/allBerryStats → Datos estadísticos en JSON.
-/allBerryStats/plot → Histograma en formato PNG.
+- Entregar estadísticas descriptivas sobre las berries de Pokémon.
+- Exponer dos endpoints REST:
+  - `/allBerryStats` → Datos estadísticos en formato JSON.
+  - `/allBerryStats/plot` → Histograma en formato PNG.
+- Incluir:
+  - Caché en memoria con TTL.
+  - Tests automáticos (Pytest + Respx).
+  - Soporte para despliegue en Docker y Fly.io.
 
+---
 
+## Requisitos
 
-Caché en memoria con TTL.
-Tests automáticos
+- Python 3.12  
+- pip  
+- Docker y Docker Compose
 
-Soporte para despliegue en Docker y Fly.io.
+---
 
-Requisito
-Python 3.12
-pip
-Docker y Docker Compose
+## Instalación local
 
-Instalación local
+```bash
 # 1. Clonar el repositorio
 git clone git@github.com:patricioleppe/pokeberries-api.git
 cd pokeberries-api
@@ -38,7 +43,10 @@ pip install -r requirements.txt
 # 4. Copiar archivo de entorno
 cp .env.example .env
 
-Local
+
+
+
+Ejecución local
 # Activar entorno virtual
 source venv/bin/activate
 
@@ -46,23 +54,28 @@ source venv/bin/activate
 uvicorn app.main:app --reload --port 8000
 
 
-La API estará en http://localhost:8000
+La API estará disponible en:
+http://localhost:8000
 
-# Ejecución con Docker
-Levantar contenedores
-*docker compose up --build*
+Ejecución con Docker
+# Levantar contenedores
+docker compose up --build
 
-# Ver logs 
+# Ver logs
 docker compose logs -f api
 
 Endpoints
 GET /allBerryStats
+
 Descripción: Devuelve estadísticas descriptivas sobre las berries.
+
 Ejemplo de uso:
 
 curl -s http://localhost:8000/allBerryStats
 
+
 Ejemplo de respuesta:
+
 {
   "berries_names": ["aguav", "apicot", "aspear", "babiri", "belue", "bluk", "charti", "cheri"],
   "min_growth_time": 2,
@@ -89,38 +102,44 @@ GET /allBerryStats/plot
 Descripción: Devuelve un histograma en formato PNG con la distribución de growth_time.
 
 Ejemplo de uso:
+
 curl -o plot.png http://localhost:8000/allBerryStats/plot
 
 
-resultado:
-Gráfico de histograma con frecuencia de crecimiento de berries.
+Resultado esperado:
+Imagen PNG con el histograma de frecuencias de crecimiento de las berries.
 
 Variables de entorno
 
-Archivo .env:
+Archivo .env de ejemplo:
 
 POKEAPI_BASE_URL=https://pokeapi.co/api/v2
 BERRY_LIMIT=64
 CACHE_TTL_SECONDS=600
 APP_PORT=8000
 
-Variable	Descripción	Default
+Variable	Descripción	Valor por defecto
 POKEAPI_BASE_URL	URL base de la PokeAPI	https://pokeapi.co/api/v2
 BERRY_LIMIT	Número de berries a consultar	64
 CACHE_TTL_SECONDS	Tiempo de vida del caché en segundos	600
 APP_PORT	Puerto de la aplicación	8000
-
 Tests
-Ejecutar tests locales:
+
+Ejecutar tests en entorno local:
+
 pytest -q
+
+
 Ejecutar tests dentro de Docker:
+
 docker compose exec api pytest -q
 
 
-Incluye mocks para llamadas HTTP externas (respx).
-
+Este proyecto incluye mocks para las llamadas HTTP externas utilizando respx.
 
 Autor
 
 Patricio Leppe
 Full Stack Developer — Python | FastAPI | AWS | Odoo | React
+GitHub
+ · LinkedIn
