@@ -1,3 +1,4 @@
+# import os
 import io
 import matplotlib
 matplotlib.use("Agg")
@@ -69,35 +70,71 @@ async def get_stats_cached() -> Dict:
     _cache[key] = stats
     return stats
 
+
 async def get_stats_plot_cached() -> bytes:
-    """
-    Devuelve un PNG (bytes) con histograma de growth_time.
-    Cachea la imagen para no recalcular siempre.
-    """
-    key = "allBerryStats:plot_png_v1"
+    import io
+    from matplotlib.ticker import MaxNLocator
+    from textwrap import fill
+
+    key = "allBerryStats:plot_png_v3"
     if key in _cache:
         return _cache[key]
 
     stats = await get_stats_cached()
-    # reconstruimos la lista de tiempos a partir de la frecuencia
-    times = []
+
+    # Agrupar nombres por growth_time
+    grouped = {}
     for item in stats["frequency_growth_time"]:
-        times.extend([item["growth_time"]] * int(item["frequency"]))
+        grouped[item["growth_time"]] = []
 
-    # gráfico
-    fig, ax = plt.subplots(figsize=(6, 4), dpi=120)
-    ax.hist(times, bins=10)
-    ax.set_title("Berry growth_time - histogram")
+    for name, gtime in zip(stats["berries_names"], [
+        int(b.get("growth_time", 0)) for b in await fetch_berries()
+    ]):
+        if gtime in grouped:
+            grouped[gtime].append(name)
+
+    times = sorted(grouped.keys())
+    freqs = [len(grouped[t]) for t in times]
+
+    fig, ax = plt.subplots(figsize=(10, 5), dpi=120)
+    bars = ax.bar(times, freqs, width=0.8, align="center", edgecolor="black")
+
+    ax.set_title(
+        f"Berry growth_time (N={sum(freqs)}) — mean={stats['mean_growth_time']:.1f}h, median={stats['median_growth_time']:.1f}h"
+    )
     ax.set_xlabel("growth_time (hours)")
-    ax.set_ylabel("count")
-    ax.grid(True, alpha=0.3)
+    ax.set_ylabel("frequency")
+    ax.set_xticks(times)
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
 
-    buf = io.BytesIO()
+    # Líneas de referencia
+    ax.axvline(stats["mean_growth_time"], linestyle="--", linewidth=1, label="mean")
+    ax.axvline(stats["median_growth_time"], linestyle=":", linewidth=1, label="median")
+    ax.legend(loc="upper right", frameon=False)
+
+    # Grid suave
+    ax.grid(axis="y", alpha=0.3)
+
+    # Etiquetas con nombres arriba de cada barra
+    for t, bar in zip(times, bars):
+        berry_names = grouped[t]
+        # Agrupar nombres en varias líneas si hay muchos
+        label = fill(", ".join(berry_names), width=25)
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + 0.5,
+            label,
+            ha='center',
+            va='bottom',
+            fontsize=7,
+            rotation=90
+        )
+
     fig.tight_layout()
+    buf = io.BytesIO()
     fig.savefig(buf, format="png")
     plt.close(fig)
     buf.seek(0)
     png_bytes = buf.getvalue()
-
     _cache[key] = png_bytes
     return png_bytes

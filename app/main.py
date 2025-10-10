@@ -6,14 +6,18 @@ from .service import get_stats_cached, get_stats_plot_cached
 
 app = FastAPI(title="Pokeberries Statistics API")
 
+@app.get("/")
+def index():
+    return JSONResponse(content={"message": "Pokeberries Statistics API"}, media_type="application/json")
+
 @app.get("/allBerryStats", response_model=BerryStats)
 async def all_berry_stats():
     stats = await get_stats_cached()
-    # Forzar content-type application/json (FastAPI ya lo hace, pero cumplimos explícito)
     return JSONResponse(content=stats, media_type="application/json")
 
-# Extra mile: gráfico (histograma) como PNG
+
 @app.get("/allBerryStats/plot")
 async def plot_histogram():
     png_bytes = await get_stats_plot_cached()
     return StreamingResponse(io.BytesIO(png_bytes), media_type="image/png")
+
