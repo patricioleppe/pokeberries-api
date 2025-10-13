@@ -17,7 +17,7 @@ _cache = TTLCache(maxsize=16, ttl=settings.CACHE_TTL_SECONDS)
 
 async def fetch_berries() -> List[Dict]:
     async with httpx.AsyncClient(timeout=30.0) as client:
-        # CONSTRUIR EXACTAMENTE LO QUE MOCKEA EL TEST:
+        # CONSTRUIR  LO QUE MOCKEA EL TEST:
         #   f"{settings.POKEAPI_BASE_URL}/berry/?limit={settings.BERRY_LIMIT}"
         url = f"{settings.POKEAPI_BASE_URL}/berry/?limit={settings.BERRY_LIMIT}"
         resp = await client.get(url)
